@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Picture to Video Converter</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="warningBanner" class="warning-banner" style="display: none;">
+        <p>This app must be served over <strong>http://</strong>. Please open it via a local server, for example:
+            <code>npx http-server -p 8000</code>
+            and visit <a href="http://127.0.0.1:8000/">http://127.0.0.1:8000/</a>
+        </p>
+    </div>
+    <div class="container">
+        <header>
+            <h1>🎬 Picture to Video Converter</h1>
+            <p>Transform your images into stunning videos with motion effects</p>
+        </header>
+
+        <main>
+            <section class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <h3>Upload Images</h3>
+                    <p>Drag and drop your images here or click to browse</p>
+                    <input type="file" id="imageInput" multiple accept="image/*" hidden>
+                </div>
+            </section>
+
+            <section class="talking-section" id="talkingSection" style="display: none;">
+                <h2>🎤 Make Your Avatar Talk</h2>
+                <div class="talking-container">
+                    <div class="preview-talking">
+                        <canvas id="talkingCanvas" width="400" height="500"></canvas>
+                        <div class="audio-indicator" id="audioIndicator" style="display: none;">
+                            <span>🎵 Speaking...</span>
+                        </div>
+                    </div>
+                    <div class="talking-controls">
+                        <div class="input-group-talking">
+                            <label for="speechText">What should the person say?</label>
+                            <textarea id="speechText" placeholder="Enter the text you want the person to say..." rows="4"></textarea>
+                            <div class="character-count">
+                                <span id="charCount">0</span>/500 characters
+                            </div>
+                        </div>
+
+                        <div class="voice-settings">
+                            <label for="voiceSelect">Voice:</label>
+                            <select id="voiceSelect"></select>
+
+                            <label for="speechRate">Speed:</label>
+                            <div class="input-group">
+                                <input type="range" id="speechRate" min="0.5" max="2" step="0.1" value="1">
+                                <span id="rateValue">1x</span>
+                            </div>
+
+                            <label for="speechPitch">Pitch:</label>
+                            <div class="input-group">
+                                <input type="range" id="speechPitch" min="0.5" max="2" step="0.1" value="1">
+                                <span id="pitchValue">1x</span>
+                            </div>
+                        </div>
+
+                        <div class="talking-buttons">
+                            <button id="previewSpeechBtn" class="btn btn-primary">🔊 Preview Speech</button>
+                            <button id="stopSpeechBtn" class="btn btn-secondary" disabled>⏹ Stop</button>
+                            <button id="removeTalkingBtn" class="btn btn-danger">Remove Talking</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="images-list-section" id="imagesListSection" style="display: none;">
+                <h2>Your Images</h2>
+                <div class="images-list" id="imagesList"></div>
+            </section>
+
+            <section class="settings-section" id="settingsSection" style="display: none;">
+                <h2>Video Settings</h2>
+                
+                <div class="setting-group">
+                    <label for="duration">Image Duration (seconds):</label>
+                    <div class="input-group">
+                        <input type="range" id="duration" min="0.5" max="5" step="0.1" value="2">
+                        <span id="durationValue">2</span>s
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <label for="effect">Motion Effect:</label>
+                    <select id="effect">
+                        <option value="none">None</option>
+                        <option value="zoomIn">Zoom In</option>
+                        <option value="zoomOut">Zoom Out</option>
+                        <option value="panLeft">Pan Left</option>
+                        <option value="panRight">Pan Right</option>
+                        <option value="fade">Fade</option>
+                        <option value="slideLeft">Slide Left</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <label for="fps">FPS (frames per second):</label>
+                    <select id="fps">
+                        <option value="24">24 FPS</option>
+                        <option value="30" selected>30 FPS</option>
+                        <option value="60">60 FPS</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <label for="resolution">Video Resolution:</label>
+                    <select id="resolution">
+                        <option value="720">HD (720p)</option>
+                        <option value="1080" selected>Full HD (1080p)</option>
+                        <option value="1440">2K (1440p)</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="autoTransition" checked>
+                        Auto Transition Effects
+                    </label>
+                </div>
+            </section>
+
+            <section class="preview-section" id="previewSection" style="display: none;">
+                <h2>Preview</h2>
+                <canvas id="previewCanvas"></canvas>
+                <div class="preview-controls">
+                    <button id="playBtn" class="btn btn-secondary">▶ Play Preview</button>
+                    <button id="stopBtn" class="btn btn-secondary" disabled>⏹ Stop</button>
+                </div>
+            </section>
+
+            <section class="action-buttons" id="actionButtons" style="display: none;">
+                <button id="createBtn" class="btn btn-primary" disabled>Create Video</button>
+                <button id="clearBtn" class="btn btn-secondary">Clear All</button>
+            </section>
+
+            <section class="progress-section" id="progressSection" style="display: none;">
+                <h2>Creating Video...</h2>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p id="progressText">0%</p>
+            </section>
+
+            <section class="download-section" id="downloadSection" style="display: none;">
+                <h2>✓ Video Created!</h2>
+                <video id="resultVideo" controls></video>
+                <div class="download-controls">
+                    <a id="downloadBtn" class="btn btn-primary" download="video.mp4">⬇ Download Video</a>
+                    <button id="createAnotherBtn" class="btn btn-secondary">Create Another</button>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Partnered with</p>
+            <p>Picture to Video Converter • Built with Canvas & MediaRecorder</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
