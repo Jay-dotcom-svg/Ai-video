@@ -10,7 +10,10 @@ const state = {
     talkingAnimationId: null,
     mouthPosition: 0,  // 0-10 for mouth open level
     blinkState: 0,
-    eyesOpen: true
+    eyesOpen: true,
+    audioFile: null,  // Background audio file
+    audioElement: null,  // Audio element for playback
+    isAudioPlaying: false
 };
 
 // Get DOM elements
@@ -40,6 +43,19 @@ const charCount = document.getElementById('charCount');
 const rateValue = document.getElementById('rateValue');
 const pitchValue = document.getElementById('pitchValue');
 const audioIndicator = document.getElementById('audioIndicator');
+
+// Audio section elements
+const audioSection = document.getElementById('audioSection');
+const audioUploadArea = document.getElementById('audioUploadArea');
+const audioInput = document.getElementById('audioInput');
+const audioPlayer = document.getElementById('audioPlayer');
+const audioFileName = document.getElementById('audioFileName');
+const audioDuration = document.getElementById('audioDuration');
+const playAudioBtn = document.getElementById('playAudioBtn');
+const pauseAudioBtn = document.getElementById('pauseAudioBtn');
+const audioVolume = document.getElementById('audioVolume');
+const volumeValue = document.getElementById('volumeValue');
+const removeAudioBtn = document.getElementById('removeAudioBtn');
 
 // Settings
 const durationSlider = document.getElementById('duration');
@@ -102,6 +118,38 @@ speechPitch.addEventListener('input', (e) => {
 previewSpeechBtn.addEventListener('click', previewSpeech);
 stopSpeechBtn.addEventListener('click', stopSpeech);
 removeTalkingBtn.addEventListener('click', removeTalking);
+
+// Audio controls
+audioUploadArea.addEventListener('click', () => audioInput.click());
+audioInput.addEventListener('change', handleAudioSelect);
+
+audioUploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    audioUploadArea.classList.add('drag-over');
+});
+
+audioUploadArea.addEventListener('dragleave', () => {
+    audioUploadArea.classList.remove('drag-over');
+});
+
+audioUploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    audioUploadArea.classList.remove('drag-over');
+    const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('audio/'));
+    if (files.length > 0) {
+        addAudio(files[0]);
+    }
+});
+
+playAudioBtn.addEventListener('click', playAudio);
+pauseAudioBtn.addEventListener('click', pauseAudio);
+audioVolume.addEventListener('input', (e) => {
+    volumeValue.textContent = Math.round(e.target.value * 100) + '%';
+    if (state.audioElement) {
+        state.audioElement.volume = e.target.value;
+    }
+});
+removeAudioBtn.addEventListener('click', removeAudio);
 
 // Initialize voices
 setTimeout(initializeVoices, 100);
@@ -185,6 +233,7 @@ function updateUI() {
         settingsSection.style.display = 'none';
         previewSection.style.display = 'none';
         actionButtons.style.display = 'none';
+        audioSection.style.display = 'none';
         return;
     }
 
@@ -192,6 +241,7 @@ function updateUI() {
     settingsSection.style.display = 'block';
     previewSection.style.display = 'block';
     actionButtons.style.display = 'flex';
+    audioSection.style.display = 'block';
     createBtn.disabled = false;
 
     // Setup canvas
@@ -199,6 +249,73 @@ function updateUI() {
     const height = Math.round(width * 9 / 16);
     previewCanvas.width = width;
     previewCanvas.height = height;
+}
+
+// Audio functions
+function handleAudioSelect(e) {
+    const file = e.target.files[0];
+    if (file) {
+        addAudio(file);
+    }
+}
+
+function addAudio(file) {
+    if (!file.type.startsWith('audio/')) {
+        alert('Please select an audio file (MP3, WAV, OGG)');
+        return;
+    }
+
+    state.audioFile = file;
+    const audioURL = URL.createObjectURL(file);
+    state.audioElement = new Audio(audioURL);
+    state.audioElement.volume = audioVolume.value;
+
+    // Update UI
+    audioFileName.textContent = file.name;
+    audioUploadArea.style.display = 'none';
+    audioPlayer.style.display = 'block';
+    audioSection.style.display = 'block';
+
+    // Get duration when loaded
+    state.audioElement.addEventListener('loadedmetadata', () => {
+        const minutes = Math.floor(state.audioElement.duration / 60);
+        const seconds = Math.floor(state.audioElement.duration % 60);
+        audioDuration.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    });
+}
+
+function playAudio() {
+    if (state.audioElement) {
+        state.audioElement.play();
+        state.isAudioPlaying = true;
+        playAudioBtn.disabled = true;
+        pauseAudioBtn.disabled = false;
+    }
+}
+
+function pauseAudio() {
+    if (state.audioElement) {
+        state.audioElement.pause();
+        state.isAudioPlaying = false;
+        playAudioBtn.disabled = false;
+        pauseAudioBtn.disabled = true;
+    }
+}
+
+function removeAudio() {
+    if (state.audioElement) {
+        state.audioElement.pause();
+        URL.revokeObjectURL(state.audioElement.src);
+        state.audioElement = null;
+    }
+    state.audioFile = null;
+    state.isAudioPlaying = false;
+    audioFileName.textContent = 'No audio selected';
+    audioDuration.textContent = '--:--';
+    audioUploadArea.style.display = 'block';
+    audioPlayer.style.display = 'none';
+    playAudioBtn.disabled = false;
+    pauseAudioBtn.disabled = true;
 }
 
 // Preview
@@ -210,6 +327,12 @@ function startPreview() {
     state.currentFrame = 0;
     playBtn.disabled = true;
     stopBtn.disabled = false;
+
+    // Start audio if available
+    if (state.audioElement) {
+        state.audioElement.currentTime = 0;
+        state.audioElement.play();
+    }
 
     animatePreview();
 }
@@ -223,6 +346,12 @@ function stopPreview() {
     stopBtn.disabled = true;
     state.currentFrame = 0;
     drawPreview(0);
+
+    // Stop audio if playing
+    if (state.audioElement) {
+        state.audioElement.pause();
+        state.audioElement.currentTime = 0;
+    }
 }
 
 function animatePreview() {
@@ -353,7 +482,7 @@ async function createVideo() {
 }
 
 async function renderVideoFrames() {
-    return new Promise((resolve) => {
+    return new Promise(async (resolve) => {
         const fps = parseInt(fpsSelect.value);
         const duration = parseFloat(durationSlider.value);
         const width = parseInt(resolutionSelect.value);
@@ -364,7 +493,34 @@ async function renderVideoFrames() {
         canvas.height = height;
 
         const stream = canvas.captureStream(fps);
-        const mediaRecorder = new MediaRecorder(stream, {
+
+        let combinedStream = stream;
+
+        // If audio is available, combine it with video
+        if (state.audioFile) {
+            try {
+                const audioContext = new AudioContext();
+                const audioBuffer = await state.audioFile.arrayBuffer();
+                const audioBufferSource = audioContext.createBufferSource();
+                const buffer = await audioContext.decodeAudioData(audioBuffer);
+                audioBufferSource.buffer = buffer;
+
+                const destination = audioContext.createMediaStreamDestination();
+                audioBufferSource.connect(destination);
+
+                // Combine video and audio streams
+                const audioStream = destination.stream;
+                combinedStream = new MediaStream([...stream.getVideoTracks(), ...audioStream.getAudioTracks()]);
+
+                // Start audio playback synchronized with video
+                audioBufferSource.start(0);
+            } catch (error) {
+                console.warn('Could not add audio to video:', error);
+                // Fall back to video only
+            }
+        }
+
+        const mediaRecorder = new MediaRecorder(combinedStream, {
             mimeType: 'video/webm;codecs=vp8,opus',
             videoBitsPerSecond: 2500000
         });
@@ -537,6 +693,9 @@ function resetApp() {
     state.talkingHeads = {};
     state.isSpeaking = false;
     state.talkingHeadIndex = undefined;
+    state.audioFile = null;
+    state.audioElement = null;
+    state.isAudioPlaying = false;
     
     if (state.animationId) {
         cancelAnimationFrame(state.animationId);
@@ -546,9 +705,15 @@ function resetApp() {
         cancelAnimationFrame(state.talkingAnimationId);
     }
 
+    if (state.audioElement) {
+        state.audioElement.pause();
+        URL.revokeObjectURL(state.audioElement.src);
+    }
+
     window.speechSynthesis.cancel();
 
     imageInput.value = '';
+    audioInput.value = '';
     imagesList.innerHTML = '';
     resultVideo.src = '';
     speechText.value = '';

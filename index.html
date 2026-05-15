@@ -77,6 +77,37 @@
                 </div>
             </section>
 
+            <section class="audio-section" id="audioSection" style="display: none;">
+                <h2>🎵 Add Background Music</h2>
+                <div class="audio-container">
+                    <div class="audio-upload-area" id="audioUploadArea">
+                        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M9 19V6l12-3v13"></path>
+                            <polyline points="9,11 9,19 21,19 21,11"></polyline>
+                            <rect x="3" y="3" width="4" height="18" rx="1"></rect>
+                            <circle cx="9" cy="9" r="2"></circle>
+                        </svg>
+                        <h3>Upload Audio</h3>
+                        <p>Drag and drop your audio file here or click to browse</p>
+                        <p class="audio-formats">Supported: MP3, WAV, OGG</p>
+                        <input type="file" id="audioInput" accept="audio/*" hidden>
+                    </div>
+                    <div class="audio-player" id="audioPlayer" style="display: none;">
+                        <div class="audio-info">
+                            <span id="audioFileName">No audio selected</span>
+                            <span id="audioDuration">--:--</span>
+                        </div>
+                        <div class="audio-controls">
+                            <button id="playAudioBtn" class="btn btn-secondary">▶ Play</button>
+                            <button id="pauseAudioBtn" class="btn btn-secondary" disabled>⏸ Pause</button>
+                            <input type="range" id="audioVolume" min="0" max="1" step="0.1" value="0.7">
+                            <span id="volumeValue">70%</span>
+                        </div>
+                        <button id="removeAudioBtn" class="btn btn-danger">Remove Audio</button>
+                    </div>
+                </div>
+            </section>
+
             <section class="images-list-section" id="imagesListSection" style="display: none;">
                 <h2>Your Images</h2>
                 <div class="images-list" id="imagesList"></div>
