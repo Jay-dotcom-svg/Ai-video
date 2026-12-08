@@ -92,6 +92,15 @@
                         <p class="audio-formats">Supported: MP3, WAV, OGG</p>
                         <input type="file" id="audioInput" accept="audio/*" hidden>
                     </div>
+                    <div class="music-search-group">
+                        <label>Find free music (Internet Archive):</label>
+                        <div class="input-group">
+                            <input type="search" id="musicQuery" placeholder="Search public-domain / CC audio...">
+                            <button id="searchMusicBtn" class="btn btn-secondary">Search</button>
+                        </div>
+                        <div id="musicResults" class="music-results"></div>
+                        <p class="audio-formats">Public audio from archive.org. Check each item's license before use.</p>
+                    </div>
                     <div class="audio-player" id="audioPlayer" style="display: none;">
                         <div class="audio-info">
                             <span id="audioFileName">No audio selected</span>

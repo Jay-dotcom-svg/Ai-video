@@ -265,6 +265,68 @@ section h2 {
     margin-top: 5px;
 }
 
+.music-search-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.music-search-group label {
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.music-search-group input[type="text"],
+.music-search-group input[type="search"] {
+    flex: 1;
+    padding: 10px 12px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 1em;
+}
+
+.music-search-group input:focus {
+    outline: none;
+    border-color: var(--success-color);
+}
+
+.music-results {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.music-result-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.music-result-item:hover {
+    border-color: var(--success-color);
+    transform: translateY(-1px);
+}
+
+.music-result-title {
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.music-result-meta {
+    font-size: 0.85em;
+    color: var(--text-light);
+}
+
 .audio-player {
     background: rgba(255, 255, 255, 0.8);
     border-radius: 12px;
